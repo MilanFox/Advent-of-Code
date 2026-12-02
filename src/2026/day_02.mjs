@@ -28,7 +28,30 @@ const getTravelDistance = input => {
 };
 
 const weightMap = buildMap();
-const travelDistance = getTravelDistance(inputData);
+console.log(`Part 1: ${getTravelDistance(inputData)}`);
 
-console.log(`Part 1: ${travelDistance}`);
+const getAdjustedOrder = input => {
+  const charset = new Set(inputData);
+  let order = [];
 
+  const charCount = input.reduce((acc, cur) => {
+    acc[cur] = (acc[cur] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  const start = 'r';
+  charset.delete(start);
+  let cur = start;
+
+  while (true) {
+    if (charset.size === 0) break;
+    order.push(cur);
+    charset.delete(cur);
+    cur = [...charset].sort((a, b) => weightMap[cur][b] - weightMap[cur][a])[0];
+  }
+
+  return order.flatMap((char => [...char.repeat(charCount[char])]));
+};
+
+const adjustedOrder = getAdjustedOrder(inputData);
+console.log(`Part 2: ${getTravelDistance(adjustedOrder)}`);
