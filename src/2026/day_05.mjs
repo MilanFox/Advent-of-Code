@@ -8,14 +8,22 @@ class Instruction {
     if (data.groups.add) {
       this.type = 'add';
       this.value = Number(data.groups.add);
-      this.exec = (num) => Number(`${num}` + this.value);
+      this.exec = (num) => {
+        const next = Number(`${num}` + this.value);
+        if (next > 9999) return num;
+        return next;
+      };
       return;
     }
 
     if (data.groups.mult) {
       this.type = 'mult';
       this.value = Number(data.groups.mult);
-      this.exec = (num) => Number(`${num}` * this.value);
+      this.exec = (num) => {
+        const next = Number(`${num}` * this.value);
+        if (next > 9999) return num;
+        return next;
+      };
       return;
     }
 
@@ -36,7 +44,11 @@ class Instruction {
 
     if (data.groups.oct) {
       this.type = 'oct';
-      this.exec = (num) => Number(num.toString(8));
+      this.exec = (num) => {
+        const next = Number(num.toString(8));
+        if (next > 9999) return num;
+        return next;
+      };
       return;
     }
 
@@ -49,18 +61,19 @@ class Instruction {
 
 const instructions = readFileSync('input.txt', 'utf-8').trim().split(' ').map(el => new Instruction(el));
 
-const getReachableNumbers = (n) => {
+const getReachableNumbers = (n, { memoize } = { memoize: false }) => {
   let reachable = new Set([0]);
   let queue = instructions.map(instr => [instr, 0, n - 1]);
-  const memo = {};
+  const memo = new Set();
 
   while (queue.length) {
     const [fn, value, remainingPresses] = queue.pop();
     const num = fn.exec(value);
 
-    if (!memo[remainingPresses]) memo[remainingPresses] = {};
-    if (memo[remainingPresses][num]) continue;
-    memo[remainingPresses][num] = true;
+    if (memoize) {
+      if (memo.has(num)) continue;
+      memo.add(num);
+    }
 
     reachable.add(num);
     if (remainingPresses) queue.push(...instructions.map((instr) => [instr, num, remainingPresses - 1]));
@@ -70,4 +83,5 @@ const getReachableNumbers = (n) => {
 };
 
 console.log(`Part 1: ${getReachableNumbers(3)}`);
+console.log(`Part 2: ${getReachableNumbers(Infinity, { memoize: true })}`);
 
