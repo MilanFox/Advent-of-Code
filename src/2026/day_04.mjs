@@ -33,3 +33,6 @@ const getMinimumInstructions = (barcode) => {
 
 const checksum = inputData.map(getMinimumInstructions).reduce((acc, cur) => acc + cur);
 console.log(`Part 1: ${checksum}`);
+
+const largeBarcode = inputData.join('');
+console.log(`Part 2: ${getMinimumInstructions(largeBarcode)}`);
