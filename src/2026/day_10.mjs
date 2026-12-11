@@ -147,8 +147,8 @@ class Region {
       if (cur === null) return null;
       const { state, steps: curSteps } = cur;
 
-      const stateHash = state.join('');
-      if (visited[stateHash] !== undefined && visited[stateHash] >= curSteps) continue;
+      const stateHash = state.join('|');
+      if (visited[stateHash] !== undefined) continue;
       visited[stateHash] = curSteps;
 
       if (this.sections.every((section, i) => section.getDepth(state[i]) === 0)) return curSteps;
